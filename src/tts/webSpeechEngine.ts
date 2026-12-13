@@ -1,13 +1,11 @@
-import type { SpeakHooks, SpeakOptions, TtsEngine, VoiceInfo } from "./types";
+import type { SpeakHooks, SpeakOptions, SpeakSegment, TtsEngine, VoiceInfo } from "./types";
+import { splitSentences } from "./langDetect";
 
 const hasSpeech = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
 const isOnlineVoice = (v: SpeechSynthesisVoice) => /online|natural/i.test(v.name);
 
-export function splitSentences(text: string): string[] {
-  const parts = text.match(/[^.!?\n]+[.!?]*/g) ?? [];
-  return parts.map((s) => s.trim()).filter(Boolean);
-}
+export { splitSentences };
 
 /**
  * Mesin berbasis Web Speech API. Di Microsoft Edge, daftar suaranya mencakup suara online "Natural".
@@ -66,33 +64,37 @@ export function createWebSpeechEngine(): TtsEngine {
       }
     },
 
-    speak(text: string, options: SpeakOptions, hooks: SpeakHooks) {
+    speak(input: string | SpeakSegment[], options: SpeakOptions, hooks: SpeakHooks) {
       if (!hasSpeech()) {
         hooks.onError("Browser tidak mendukung SpeechSynthesis.");
         return;
       }
-      const sentences = splitSentences(text);
-      if (!sentences.length) {
+      const base: SpeakSegment[] = typeof input === "string" ? [{ text: input }] : input;
+      // Per kalimat, berurutan: menghindari suara online terpotong pada teks panjang.
+      const queue = base.flatMap((seg) =>
+        splitSentences(seg.text).map((t) => ({ ...seg, text: t, voiceId: seg.voiceId ?? options.voiceId })),
+      );
+      if (!queue.length) {
         hooks.onEnd();
         return;
       }
       window.speechSynthesis.cancel();
       const id = ++runId;
-      const voice = find(options.voiceId);
 
-      // Per kalimat, berurutan: menghindari suara online terpotong pada teks panjang.
       const next = (i: number) => {
         if (id !== runId) return;
-        if (i >= sentences.length) {
+        if (i >= queue.length) {
           hooks.onEnd();
           return;
         }
-        const u = new SpeechSynthesisUtterance(sentences[i]);
+        const item = queue[i];
+        const voice = find(item.voiceId);
+        const u = new SpeechSynthesisUtterance(item.text);
         if (voice) {
           u.voice = voice;
           u.lang = voice.lang;
         } else {
-          u.lang = "id-ID";
+          u.lang = item.lang ?? "id-ID";
         }
         u.rate = options.rate;
         u.pitch = options.pitch;

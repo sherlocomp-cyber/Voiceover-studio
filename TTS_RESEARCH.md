@@ -41,7 +41,8 @@ Status: IN PROGRESS. Riset meja (desk research) 2026-12-14. Belum ada pengujian 
 
 ### Google: tambahan verifikasi (2026-12-14)
 - Dokumentasi Chirp 3: HD (docs.cloud.google.com/text-to-speech/docs/chirp3-hd) mencantumkan Indonesian (id-ID) dan Arabic (ar-XA) di daftar bahasa; ada 30 nama suara bergaya (mis. Achernar perempuan, Charon laki-laki; nama lengkap berpola id-ID-Chirp3-HD-<Nama>). Format keluaran metode batch termasuk MP3 (metode streaming tidak mencantumkan MP3). Wilayah mencakup global, us, eu, dan asia-southeast1.
-- Masih BELUM terjawab: apakah id-ID punya suara Standard/WaveNet/Neural2 (halaman daftar suara terlalu panjang untuk dibaca lewat pencarian), SSML id-ID, serta CORS/autentikasi dari browser. Daftar nyata dapat dilihat lewat tombol daftar suara di poc/tts-poc.html dengan kunci sendiri.
+- Suara id-ID non-Chirp (sesi 11, sumber PIHAK KETIGA, tabel resmi Google tidak terbaca baris id-ID-nya): id-ID masuk daftar bahasa yang didukung (codelab resmi Google). Output list_voices yang dikutip repo cahya-wirawan/artificial-commonvoice menunjukkan id-ID-Wavenet-A (perempuan), -B (laki-laki), -D (perempuan) dengan 24 kHz; agregator ttsfree.com mencantumkan Wavenet A-D (A,D perempuan; B,C laki-laki) dan Standard A-D (A,D perempuan; B,C laki-laki). Neural2 id-ID tidak ditemukan di sumber mana pun. Catatan harga: repo pihak ketiga yang lebih tua menyebut kuota gratis WaveNet 1 juta karakter, sedangkan halaman resmi yang dicatat di atas menyebut 4 juta; yang berlaku harus dicek di halaman harga resmi saat memutuskan.
+- Masih BELUM terjawab: SSML id-ID, CORS/autentikasi dari browser, dan konfirmasi daftar suara id-ID dari tabel resmi. Daftar nyata dapat dilihat lewat tombol daftar suara di poc/tts-poc.html dengan kunci sendiri.
 
 ## Kandidat arsitektur sementara (belum keputusan)
 Prioritas dari pemilik (2026-12-14): sebisa mungkin GRATIS.

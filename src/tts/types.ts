@@ -21,6 +21,15 @@ export interface SpeakOptions {
   pitch: number;
 }
 
+/** Satu potongan ucapan dengan suara/bahasa sendiri (untuk teks campuran Arab/Inggris/Indonesia). */
+export interface SpeakSegment {
+  text: string;
+  /** Suara khusus potongan ini; jika kosong dipakai options.voiceId. */
+  voiceId?: string;
+  /** Kode BCP-47 cadangan bila suara tidak ditemukan, mis. "ar-SA". */
+  lang?: string;
+}
+
 export interface SpeakHooks {
   onEnd: () => void;
   /** Dipanggil sekali bila gagal; pembacaan berhenti. */
@@ -44,7 +53,8 @@ export interface TtsEngine {
   /** Mendaftar perubahan daftar suara (suara dimuat async). Mengembalikan fungsi berhenti-mendengar. */
   onVoicesChanged(cb: () => void): () => void;
 
-  speak(text: string, options: SpeakOptions, hooks: SpeakHooks): void;
+  /** Teks tunggal, atau daftar potongan berurutan yang masing-masing punya suara sendiri. */
+  speak(input: string | SpeakSegment[], options: SpeakOptions, hooks: SpeakHooks): void;
   pause(): void;
   resume(): void;
   stop(): void;

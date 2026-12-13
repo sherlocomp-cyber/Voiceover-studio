@@ -76,3 +76,10 @@
 - Pengujian: `npm install` + `tsc --noEmit` lolos di sandbox Claude. BELUM dijalankan di Edge: belum diketahui apakah ucapan senyap cukup memancing suara Natural. Jika tidak, cadangannya tetap membuka Read Aloud sekali.
 - Commit: BELUM (menunggu push pemilik).
 - Langkah berikutnya: pemilik uji di Edge (buka halaman, klik di mana saja, lihat apakah Gadis/Ardi Online muncul; jika tidak, tekan Muat ulang suara) dan laporkan hasilnya.
+
+## Sesi 11 — 2026-12-14 — Riset suara Google id-ID
+- Pekerjaan: cari daftar suara id-ID Google non-Chirp. Hanya sumber pihak ketiga yang memuatnya (Wavenet A-D, Standard A-D; Neural2 tidak ditemukan); tabel resmi tidak terbaca baris Indonesia-nya. Ditemukan selisih info kuota gratis WaveNet (1 juta vs 4 juta) antar sumber; dicatat untuk dicek saat memutuskan.
+- File diubah: TTS_RESEARCH.md, DEVELOPMENT_LOG.md. Kode tidak diubah.
+- Pengujian: tidak ada (riset dokumen).
+- Masih terbuka: SSML id-ID (Azure dan Google), CORS, hasil uji pemilik (Edge, kedua POC), package-lock.json.
+- Commit: BELUM.
