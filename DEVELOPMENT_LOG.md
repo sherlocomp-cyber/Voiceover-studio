@@ -31,3 +31,26 @@
 - Masalah: lisensi dataset suara Piper id_ID dan implikasi GPL belum terkonfirmasi; belum ada alat uji Piper.
 - Commit: BELUM.
 - Langkah berikutnya: pemilik menjalankan POC dan mengisi tabel; Claude membuat alat uji Piper.
+
+## Sesi 5 — 2026-12-14 — PHASE 3 lanjut (alat uji Piper)
+- Pekerjaan: baca HANDOFF/PROJECT_STATUS/TODO/DEVELOPMENT_LOG dan verifikasi kode vs dokumen (sinkron: src hanya placeholder). Buat poc/piper-poc.html memakai @mintplex-labs/piper-tts-web 1.0.4 (dimuat dari esm.sh). Riset: lisensi dataset INDspeech_NEWS_TTS tercatat CC-BY-NC-SA 4.0 di SEACrowd; suara HD id-ID Azure (Gadis/Ardi DragonHD) berstatus Preview.
+- File dibuat: poc/piper-poc.html. File diubah: TTS_POC_RESULTS.md, TTS_RESEARCH.md, TODO.md, PROJECT_STATUS.md, HANDOFF.md, DEVELOPMENT_LOG.md.
+- Pengujian: `node --check` pada skrip POC OK dan semua id elemen cocok. TIDAK dijalankan di browser; pemuatan dari esm.sh, unduhan model, dan sintesis belum teruji.
+- Masalah: lisensi hanya dari agregator (belum dari repo asli s-sakti/data_indsp_news_tts); CORS Azure/Google dan SSML id-ID masih terbuka; Piper hanya menghasilkan WAV.
+- Commit: BELUM (menunggu push pemilik).
+- Langkah berikutnya: pemilik jalankan kedua POC dan isi tabel; Claude tutup butir riset sisa.
+
+## Sesi 6 — 2026-12-14 — Preview suara Edge di aplikasi
+- Permintaan pemilik: saat dibuka di Microsoft Edge dengan fitur Read Aloud/suara Edge, aplikasi bisa memakai TTS Edge.
+- Pekerjaan: src/App.tsx diganti dengan panel "Baca dengan suara Edge" berbasis SpeechSynthesis (jalur resmi, bukan protokol tidak resmi): deteksi Edge (`Edg/`), daftar suara Indonesia dengan suara "Online/Natural" di atas, opsi tampilkan semua bahasa (Arab), kecepatan, nada, bacakan/jeda/berhenti, pembacaan per kalimat. styles.css diperbarui.
+- Batas: hanya PREVIEW. Browser tidak memberi file audio, jadi tidak bisa ekspor MP3/WAV. Fitur Read Aloud bawaan Edge sendiri (Ctrl+Shift+U) tidak bisa dikendalikan dari halaman web; yang dipakai adalah suara yang sama lewat API SpeechSynthesis.
+- Pengujian: `tsc --noEmit` lolos di sandbox Claude. BELUM dijalankan di Edge; belum diverifikasi apakah suara Gadis/Ardi Online (Natural) muncul di perangkat pemilik.
+- Commit: BELUM.
+- Langkah berikutnya: pemilik jalankan `npm run dev` di Edge, cek suara muncul, laporkan hasilnya.
+
+## Sesi 7 — 2026-12-14 — Riset PHASE 2 (sisa butir)
+- Pekerjaan: cek lisensi dataset Piper id_ID (tetap CC-BY-NC-SA 4.0 di NusaCrowd/SEACrowd; repo asli belum terbaca); cek Google Cloud TTS: Chirp 3 HD mendukung id-ID dan ar-XA, MP3 hanya di metode batch.
+- File diubah: TTS_RESEARCH.md, DEVELOPMENT_LOG.md.
+- Pengujian: tidak ada (riset dokumen).
+- Masih terbuka: CORS Azure/Google dari browser, SSML id-ID, suara Standard/WaveNet id-ID Google, package-lock.json + `npm ci`.
+- Commit: BELUM.

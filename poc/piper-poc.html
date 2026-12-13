@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Piper POC — Voiceover Studio</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 24px auto; padding: 0 16px; line-height: 1.5; }
+  textarea { width: 100%; min-height: 130px; font: inherit; padding: 8px; box-sizing: border-box; }
+  button { padding: 8px 14px; margin: 4px 6px 4px 0; cursor: pointer; }
+  select { padding: 6px; }
+  pre { background: #111; color: #cfe; padding: 12px; border-radius: 6px; max-height: 260px; overflow: auto; white-space: pre-wrap; }
+  .warn { background: #fff4d6; border: 1px solid #e0b84a; padding: 10px 12px; border-radius: 6px; }
+  table { border-collapse: collapse; margin-top: 8px; }
+  td, th { border: 1px solid #bbb; padding: 4px 10px; text-align: left; }
+</style>
+</head>
+<body>
+<h1>Piper POC (lokal, di browser)</h1>
+<p class="warn">
+  <b>Status: BELUM DIUJI oleh Claude.</b> Skrip ini ditulis dari dokumentasi pustaka
+  <code>@mintplex-labs/piper-tts-web@1.0.4</code>, belum pernah dijalankan di browser.
+  Model suara diunduh dari internet ke penyimpanan browser (OPFS), ukuran puluhan MB.
+  <br /><b>Lisensi:</b> dataset suara id_ID news_tts tercatat CC-BY-NC-SA 4.0 (non-komersial) di agregator SEACrowd.
+  Pakai hanya untuk uji pribadi. Jangan dibundel ke aplikasi yang dibagikan.
+</p>
+
+<h3>Cara menjalankan</h3>
+<ol>
+  <li>Di folder proyek: <code>npm install</code> lalu <code>npm run dev</code></li>
+  <li>Buka alamat yang ditampilkan Vite + <code>/poc/piper-poc.html</code>
+      (contoh: <code>http://localhost:5173/Voiceover-studio/poc/piper-poc.html</code>; sesuaikan dengan <code>base</code>).</li>
+  <li>Jangan klik dua kali file ini: penyimpanan OPFS biasanya butuh <code>http://localhost</code> atau HTTPS.</li>
+</ol>
+
+<h3>1. Daftar suara</h3>
+<button id="btnVoices">Muat daftar suara (filter Indonesia)</button>
+<select id="voiceSel"><option value="id_ID-news_tts-medium">id_ID-news_tts-medium</option></select>
+
+<h3>2. Unduh model</h3>
+<button id="btnDownload">Unduh model terpilih</button>
+<button id="btnStored">Lihat model tersimpan</button>
+
+<h3>3. Sintesis</h3>
+<textarea id="text">Assalamualaikum warahmatullahi wabarakatuh. Hari ini, Senin, 14 Desember 2026, kita belajar bahasa Arab di kelas 3. Nilai KKM adalah 75 persen, dan target kami 87,5 persen. Kata "kitab", "madrasah", dan "hijaiyyah" sering muncul. This is one English sentence.</textarea>
+<br />
+<button id="btnSpeak">Sintesis dan putar</button>
+<a id="dl" download="piper-poc.wav" style="display:none">Unduh WAV</a>
+<audio id="player" controls style="display:block;margin-top:8px;width:100%"></audio>
+
+<h3>Hasil terukur</h3>
+<table>
+  <tr><th>Waktu sintesis (ms)</th><td id="mTime">-</td></tr>
+  <tr><th>Durasi audio (detik)</th><td id="mDur">-</td></tr>
+  <tr><th>Ukuran WAV (KB)</th><td id="mSize">-</td></tr>
+  <tr><th>Header RIFF/WAVE valid?</th><td id="mHdr">-</td></tr>
+</table>
+<p>Piper di pustaka ini menghasilkan <b>WAV</b>, bukan MP3. Untuk MP3 perlu langkah encode terpisah (PHASE 9).</p>
+
+<h3>Log</h3>
+<pre id="log"></pre>
+
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const logEl = $('log');
+  const log = (...a) => { logEl.textContent += a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n'; logEl.scrollTop = logEl.scrollHeight; };
+
+  let tts;
+  try {
+    tts = await import('https://esm.sh/@mintplex-labs/piper-tts-web@1.0.4');
+    log('Pustaka dimuat. Ekspor:', Object.keys(tts));
+  } catch (e) {
+    log('GAGAL memuat pustaka dari esm.sh:', String(e));
+    log('Catatan: jika gagal, catat pesannya di TTS_POC_RESULTS.md; jalur cadangan = pasang lewat npm dan bundel dengan Vite.');
+  }
+
+  const voiceId = () => $('voiceSel').value;
+
+  $('btnVoices').onclick = async () => {
+    if (!tts) return log('Pustaka belum dimuat.');
+    try {
+      const all = await tts.voices();
+      const keys = Object.keys(all);
+      log('Total suara:', keys.length);
+      const id = keys.filter(k => k.toLowerCase().startsWith('id_'));
+      log('Suara Indonesia:', id);
+      if (id.length) {
+        $('voiceSel').innerHTML = id.map(k => `<option value="${k}">${k}</option>`).join('');
+      } else {
+        log('Tidak ada kunci berawalan id_ di daftar.');
+      }
+    } catch (e) { log('voices() gagal:', String(e)); }
+  };
+
+  $('btnDownload').onclick = async () => {
+    if (!tts) return log('Pustaka belum dimuat.');
+    try {
+      log('Mengunduh', voiceId());
+      await tts.download(voiceId(), (p) => {
+        if (p && p.total) log(`  ${Math.round(p.loaded * 100 / p.total)}% (${p.url})`);
+      });
+      log('Unduhan selesai.');
+    } catch (e) { log('download() gagal:', String(e)); }
+  };
+
+  $('btnStored').onclick = async () => {
+    if (!tts) return log('Pustaka belum dimuat.');
+    try { log('Tersimpan:', await tts.stored()); } catch (e) { log('stored() gagal:', String(e)); }
+  };
+
+  $('btnSpeak').onclick = async () => {
+    if (!tts) return log('Pustaka belum dimuat.');
+    try {
+      log('Sintesis dengan', voiceId(), '...');
+      const t0 = performance.now();
+      const wav = await tts.predict({ text: $('text').value, voiceId: voiceId() });
+      const ms = Math.round(performance.now() - t0);
+      $('mTime').textContent = ms;
+      $('mSize').textContent = (wav.size / 1024).toFixed(1);
+
+      const head = new Uint8Array(await wav.slice(0, 12).arrayBuffer());
+      const s = (a, b) => String.fromCharCode(...head.slice(a, b));
+      $('mHdr').textContent = (s(0, 4) === 'RIFF' && s(8, 12) === 'WAVE') ? 'ya' : 'TIDAK (' + s(0, 4) + ' / ' + s(8, 12) + ')';
+
+      const url = URL.createObjectURL(wav);
+      const p = $('player');
+      p.src = url;
+      p.onloadedmetadata = () => { $('mDur').textContent = p.duration.toFixed(2); };
+      $('dl').href = url; $('dl').style.display = 'inline';
+      p.play().catch(e => log('Autoplay ditolak, tekan tombol play:', String(e)));
+      log('Selesai dalam', ms, 'ms');
+    } catch (e) { log('predict() gagal:', String(e)); }
+  };
+</script>
+</body>
+</html>

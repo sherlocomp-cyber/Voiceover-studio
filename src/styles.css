@@ -1,4 +1,14 @@
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
 body { margin: 0; }
-.shell { max-width: 640px; margin: 10vh auto; padding: 0 1rem; }
+.shell { max-width: 640px; margin: 6vh auto; padding: 0 1rem; }
 .note { opacity: .7; font-size: .9rem; }
+.card { border: 1px solid #8884; border-radius: 10px; padding: 1rem; display: grid; gap: .75rem; }
+.card h2 { margin: 0; font-size: 1.1rem; }
+.card label { display: grid; gap: .25rem; font-size: .9rem; }
+.card label.inline { display: flex; align-items: center; gap: .4rem; }
+.card textarea, .card select { font: inherit; padding: .5rem; box-sizing: border-box; width: 100%; }
+.row { display: flex; gap: .75rem; flex-wrap: wrap; }
+.row > label { flex: 1; min-width: 140px; }
+button { font: inherit; padding: .5rem .9rem; cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.warn { background: #fff4d6; color: #5a4300; border: 1px solid #e0b84a; padding: .6rem .8rem; border-radius: 6px; margin: 0; font-size: .9rem; }

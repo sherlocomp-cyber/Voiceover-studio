@@ -10,7 +10,7 @@ Isinya:
 1. Web Speech API: daftar suara Indonesia di perangkat, putar teks uji. Preview saja.
 2. Azure Speech (kunci sendiri): sintesis MP3, cek CORS, header MP3, decode, durasi, unduh.
 3. Google Cloud TTS (kunci sendiri): daftar suara id-ID asli dari API, sintesis MP3, cek yang sama.
-Piper (lokal gratis) BELUM punya alat uji; lihat TODO.
+4. Piper (lokal gratis): alat uji terpisah `poc/piper-poc.html` (dibuat sesi 5). Harus dijalankan lewat `npm run dev` (bukan klik dua kali) karena penyimpanan model memakai OPFS. Menghasilkan WAV, bukan MP3. Pemeriksaan skrip (2026-12-14): sintaks valid (`node --check`) dan semua id elemen cocok; BELUM dijalankan di browser, jadi pemuatan pustaka dari esm.sh dan unduhan model belum teruji.
 
 ## Teks uji
 Salam Arab, tanggal, angka, singkatan (KKM, Kemendikbud), persen desimal, istilah Arab/Islami, satu kalimat Inggris. Teks sama untuk semua provider (ada di halaman).
@@ -24,7 +24,7 @@ Skala kualitas 1-5 (subjektif, catat siapa yang menilai).
 | Azure id-ID-GadisNeural | | | | | | | | |
 | Azure id-ID-ArdiNeural | | | | | | | | |
 | Google id-ID (suara terdaftar) | | | | | | | | |
-| Piper id_ID-news_tts-medium | | | | | | | | belum ada alat uji |
+| Piper id_ID-news_tts-medium | | | | | WAV (bukan MP3) | - | alat uji: poc/piper-poc.html, belum dijalankan |
 
 ## Keputusan
 Belum ada. Jangan memilih provider sebelum tabel terisi.

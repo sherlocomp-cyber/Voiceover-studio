@@ -21,11 +21,26 @@ Status: IN PROGRESS. Riset meja (desk research) 2026-12-14. Belum ada pengujian 
 
 ### Open source / lokal: Piper
 - Ada suara Indonesia id_ID-news_tts-medium (sekitar 60 MB, model ONNX) di rhasspy/piper-voices; proyek pihak ketiga "tutur" menyediakan suara Piper Indonesia (4 pembicara, ~20 MB, bisa jalan di browser; catatan: lemah pada nomor telepon dan kata Inggris).
-- Lisensi suara bervariasi; satu agregator menandai suara News (Indonesian) "personal/non-komersial". Lisensi HARUS dicek langsung sebelum dipakai.
+- Lisensi suara Indonesia (id_ID-news_tts-medium): TEMUAN BARU 2026-12-14 — dataset sumber INDspeech_NEWS_TTS (Sakti dkk., 2008) tercatat CC-BY-NC-SA 4.0 (non-komersial, share-alike) di repo SEACrowd/indspeech_news_tts di Hugging Face (file LICENSE dan README). Konsisten di NusaCrowd dan SEACrowd, tetapi keduanya agregator; teks lisensi di repo asli github.com/s-sakti/data_indsp_news_tts tidak berhasil dibaca lewat pencarian (data dibuat ATR Jepang dalam proyek A-STAR). Konfirmasi tetap perlu dari sumber asli. Sebelumnya MODEL_CARD Piper hanya menulis "License: See URL", dan reviewer proyek lain (jub0t/Concat PR #383) menolak membundelnya. Konsekuensi praktis: jangan dibundel atau dipakai komersial; cukup untuk uji pribadi. Repo piper-voices menyatakan MIT secara keseluruhan, tetapi itu tidak otomatis menghapus syarat dataset. Suara ini laki-laki, satu pembicara.
+- Pustaka browser: @mintplex-labs/piper-tts-web 1.0.4 (MIT, fork dari @diffusion-studio/vits-web, rilis terakhir sekitar setahun lalu; berjalan di ONNX Runtime, model disimpan di OPFS, API: voices(), download(), predict() mengembalikan WAV, stored()). Dipakai di poc/piper-poc.html, belum diuji.
+- Mesin Piper terbaru (piper1-gpl) berlisensi GPL-3.0 (kode), dan espeak-ng GPL-3.0.
+- Kesimpulan sementara: Piper cocok untuk uji pribadi/POC, TIDAK untuk dikirim ke pengguna sampai lisensi dataset dikonfirmasi (mis. menghubungi pembuat dataset).
 - Opsi ini memberi privasi penuh dan tanpa biaya API, tapi kualitas/kealamian dan kemampuan SSML/jeda perlu diuji; bobot unduhan model besar untuk mobile.
 
-### Microsoft Edge Read Aloud
-- TIDAK diriset di sesi ini. Prinsip dari master prompt: jangan mengklaim bisa dikendalikan bebas oleh JavaScript. Jalur tidak resmi (mis. pustaka pihak ketiga yang memanggil layanan Edge) berisiko dari sisi ketentuan layanan dan stabilitas; wajib dinilai sebelum dipertimbangkan.
+### Microsoft Edge Read Aloud (diriset 2026-12-14)
+- Tidak ada API resmi untuk dipakai aplikasi pihak ketiga. Yang ada hanya klien tidak resmi hasil rekayasa balik protokol (edge-tts dan porting-nya) yang membuka WebSocket ke speech.platform.bing.com. Gratis, menghasilkan MP3 dan metadata batas kata (berguna untuk subtitle), dengan 400+ suara neural termasuk Indonesia.
+- Rapuh: butuh token Sec-MS-GEC yang dihitung dari waktu dan token klien bawaan; pengelola pustaka menyebut Microsoft memutar konstanta versi dan layanan bisa mengembalikan HTTP 403 sampai pustaka diperbarui.
+- Handshake butuh header Origin dan User-Agent khas Edge. Proyek pihak ketiga memakai jembatan lokal Node (127.0.0.1) karena header itu disaring; dari halaman web di GitHub Pages hal ini hampir pasti tidak bisa langsung (kesimpulan saya dari fakta ini, BELUM diuji).
+- Status ketentuan layanan: tidak ditemukan izin resmi untuk memakainya di produk. Risiko: dapat diblokir sewaktu-waktu. Jangan dijadikan tulang punggung aplikasi; kalau dipakai, hanya sebagai opsi eksperimental opsional yang jelas diberi label.
+- Catatan terpisah: di browser Edge, SpeechSynthesis sering menampilkan suara "online (Natural)" yang bagus, tetapi tetap tidak bisa diekspor (hanya preview).
+
+### Azure: tambahan verifikasi (2026-12-14)
+- Halaman dokumentasi Microsoft menunjukkan suara HD id-ID-Ardi:DragonHDLatestNeural dan id-ID-Gadis:DragonHDLatestNeural berstatus Preview (jadi ada pilihan di atas Neural biasa, tapi belum GA). Suara HD hanya mendukung sebagian elemen SSML, suara non-HD mendukung set SSML penuh.
+- Masih BELUM terjawab: dukungan style/lexicon khusus id-ID untuk Gadis/Ardi Neural biasa, format MP3 via REST, dan CORS dari browser (halaman dokumen utama sulit dibaca penuh lewat pencarian). Cara paling pasti: uji langsung lewat poc/tts-poc.html dengan kunci sendiri.
+
+### Google: tambahan verifikasi (2026-12-14)
+- Dokumentasi Chirp 3: HD (docs.cloud.google.com/text-to-speech/docs/chirp3-hd) mencantumkan Indonesian (id-ID) dan Arabic (ar-XA) di daftar bahasa; ada 30 nama suara bergaya (mis. Achernar perempuan, Charon laki-laki; nama lengkap berpola id-ID-Chirp3-HD-<Nama>). Format keluaran metode batch termasuk MP3 (metode streaming tidak mencantumkan MP3). Wilayah mencakup global, us, eu, dan asia-southeast1.
+- Masih BELUM terjawab: apakah id-ID punya suara Standard/WaveNet/Neural2 (halaman daftar suara terlalu panjang untuk dibaca lewat pencarian), SSML id-ID, serta CORS/autentikasi dari browser. Daftar nyata dapat dilihat lewat tombol daftar suara di poc/tts-poc.html dengan kunci sendiri.
 
 ## Kandidat arsitektur sementara (belum keputusan)
 Prioritas dari pemilik (2026-12-14): sebisa mungkin GRATIS.

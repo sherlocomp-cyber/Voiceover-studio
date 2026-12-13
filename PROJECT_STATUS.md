@@ -6,8 +6,8 @@ Status: NOT STARTED / IN PROGRESS / BLOCKED / COMPLETED / VERIFIED (COMPLETED â‰
 |---|---|---|---|
 | 0 | Repository Bootstrap | COMPLETED (belum VERIFIED) | Scaffold, workflow, semua dokumen dasar ada; Pages/Actions belum dicek |
 | 1 | Skill Audit | COMPLETED (belum VERIFIED) | 3 SKILL.md dibaca; skill TTS/audio/FFmpeg tidak ditemukan di daftar tersedia; pencarian marketplace luar tidak dilakukan |
-| 2 | TTS Research | IN PROGRESS | Riset meja Azure, Google, Web Speech, Piper selesai; Edge Read Aloud belum diriset; belum ada uji dengar |
-| 3 | TTS Proof of Concept | NOT STARTED | |
+| 2 | TTS Research | IN PROGRESS | Riset meja Azure, Google, Web Speech, Piper, Edge Read Aloud selesai; lisensi dataset Piper id_ID tercatat CC-BY-NC-SA 4.0 (agregator); masih ada butir terbuka (CORS, SSML id-ID, suara Google id-ID); belum ada uji dengar |
+| 3 | TTS Proof of Concept | IN PROGRESS | Alat uji: poc/tts-poc.html (Web Speech, Azure, Google) dan poc/piper-poc.html; keduanya BELUM dijalankan; tabel hasil kosong |
 | 4 | Architecture | NOT STARTED | |
 | 5 | UI/UX Foundation | NOT STARTED | |
 | 6 | Text Editor | NOT STARTED | |

@@ -7,7 +7,7 @@
 ## High
 - [ ] PHASE 2: riset Edge Read Aloud (risiko ToS jalur tidak resmi) dan verifikasi dokumentasi resmi: SSML id-ID Azure, daftar suara id-ID Google, CORS dari browser, lisensi suara Piper. Selesai bila semua butir "BELUM diverifikasi" di TTS_RESEARCH.md terjawab.
 - [ ] Pemilik: jalankan poc/tts-poc.html (klik dua kali di Chrome/Edge), dengarkan suara Indonesia Web Speech, lalu isi tabel di TTS_POC_RESULTS.md. Azure/Google hanya jika sudah punya akun (opsional).
-- [ ] Buat alat uji Piper lokal (WASM/ONNX di browser atau skrip CLI) dan konfirmasi lisensi dataset id_ID news_tts + implikasi GPL piper/espeak-ng. Selesai bila hasil tercatat di TTS_POC_RESULTS.md.
+- [ ] Alat uji Piper SUDAH ADA (poc/piper-poc.html, sesi 5, belum dijalankan). Pemilik: jalankan lewat `npm run dev`, buka /poc/piper-poc.html, catat hasil/error di TTS_POC_RESULTS.md. Lisensi dataset: tercatat CC-BY-NC-SA 4.0 di agregator SEACrowd; masih perlu dicek di repo asli s-sakti/data_indsp_news_tts.
 - [ ] Buat package-lock.json (jalankan `npm install` lokal, commit) dan ganti workflow ke `npm ci`.
 
 ## Medium

@@ -10,10 +10,11 @@ Sumber utama kondisi proyek. Baca file ini sampai selesai sebelum melanjutkan.
 - Master prompt lengkap (PHASE 0-14) berasal dari pemilik; ringkasan aturan ada di bawah.
 
 ## Status (audit 2026-12-14)
-- Kondisi kode: HANYA scaffold PHASE 0 + halaman placeholder. Belum ada TTS, editor, scene, penyimpanan, ekspor, scriptwriter, scene planner, atau video.
-- Tahap terakhir selesai: PHASE 0 dan PHASE 1 (COMPLETED, belum VERIFIED); PHASE 2 IN PROGRESS; PHASE 3 IN PROGRESS (alat uji poc/tts-poc.html ada, belum dijalankan siapa pun)
+- Kondisi kode: scaffold PHASE 0 + satu fitur PREVIEW: src/App.tsx membaca teks dengan SpeechSynthesis (di Microsoft Edge memakai suara online "Natural" Indonesia jika terdeteksi; daftar suara, kecepatan, nada, jeda/lanjut/berhenti; dibaca per kalimat). Belum ada ekspor audio, editor, scene, penyimpanan, scriptwriter, scene planner, atau video. `tsc --noEmit` lolos di sandbox; BELUM dicoba di Edge.
+- Tahap terakhir selesai: PHASE 0 dan PHASE 1 (COMPLETED, belum VERIFIED); PHASE 2 IN PROGRESS; PHASE 3 IN PROGRESS (alat uji poc/tts-poc.html dan poc/piper-poc.html ada, belum dijalankan siapa pun)
 - Prioritas pemilik: sebisa mungkin gratis (lihat TTS_RESEARCH.md bagian kandidat arsitektur).
-- Tahap berikutnya: pemilik menjalankan POC dan mengisi TTS_POC_RESULTS.md; Claude membuat alat uji Piper dan menutup butir terbuka PHASE 2.
+- Tahap berikutnya: pemilik menjalankan kedua POC (tts-poc.html, piper-poc.html via `npm run dev`) dan mengisi TTS_POC_RESULTS.md; Claude menutup butir terbuka PHASE 2 yang tersisa (CORS Azure/Google, daftar suara Google id-ID, cek lisensi di repo asli dataset). Jangan memilih provider sebelum tabel terisi.
+- Piper id_ID: dataset sumber tercatat CC-BY-NC-SA 4.0 (non-komersial) di agregator SEACrowd; jangan dibundel. Piper menghasilkan WAV, bukan MP3.
 - Temuan kunci sementara: SpeechSynthesis tidak bisa menghasilkan file (hanya preview); Azure punya id-ID Gadis/Ardi (0,5 juta karakter gratis/bulan); Google TTS output MP3 dengan kuota gratis; Piper punya suara Indonesia lokal (lisensi perlu dicek). Cloud butuh kunci API, jadi butuh backend atau kunci milik pengguna (belum diputuskan).
 - Alur kerja: Claude mengedit folder lokal C:\Users\Administrator\Documents\GitHub\Voiceover-studio; pemilik yang commit dan push via PowerShell. Perubahan sesi 2 sudah di-push; sesi 3 dan 4 di-push lewat GitHub Desktop (cek `git log` untuk memastikan).
 - Commit terakhir: lihat `git log` (jangan dipercaya dari dokumen ini)
