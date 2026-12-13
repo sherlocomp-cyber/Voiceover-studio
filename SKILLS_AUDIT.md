@@ -1,11 +1,12 @@
 # SKILLS AUDIT
 
-Audit awal 2026-12-14, dari daftar skill yang tampak di sesi Claude.ai. Isi SKILL.md BELUM dibaca satu per satu; kolom "Digunakan" jujur: belum.
+Audit awal 2026-12-14, dari daftar skill yang tampak di sesi Claude.ai. SKILL.md hanya dibaca untuk tiga skill di tabel; sisanya belum.
 
 | Skill | Sumber | Fungsi | Relevansi | Tersedia | Digunakan |
 |---|---|---|---|---|---|
-| frontend-design | bawaan/plugin | Panduan desain UI distinktif | Tinggi (PHASE 5) | Ya | Belum |
-| ui-ux-pro-max | plugin | Panduan UI/UX, palet, font, aksesibilitas | Tinggi (PHASE 5, 13) | Ya | Belum |
+| frontend-design | bawaan/plugin | Panduan desain UI distinktif (SKILL.md dibaca 2026-12-14) | Tinggi (PHASE 5) | Ya | Belum, dipakai di PHASE 5 |
+| ui-ux-pro-max | plugin | Panduan UI/UX, palet, font, aksesibilitas (SKILL.md dibaca; data pencarian lokal) | Tinggi (PHASE 5, 13) | Ya | Belum, dipakai di PHASE 5 |
+| superpowers:verification-before-completion | plugin | Wajib bukti sebelum klaim selesai (dibaca) | Tinggi | Ya | Ya, diterapkan sebagai aturan kerja: tidak ada klaim tanpa bukti |
 | design / design-taste-frontend / impeccable | plugin | Desain/kritik UI | Sedang | Ya | Belum |
 | superpowers:test-driven-development, systematic-debugging, verification-before-completion, writing-plans | plugin | Disiplin pengembangan & verifikasi | Sedang-tinggi | Ya | Belum |
 | andrej-karpathy-skills:karpathy-guidelines | plugin | Pedoman coding hati-hati | Sedang | Ya | Belum |

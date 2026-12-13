@@ -5,8 +5,8 @@ Status: NOT STARTED / IN PROGRESS / BLOCKED / COMPLETED / VERIFIED (COMPLETED â‰
 | Phase | Nama | Status | Catatan |
 |---|---|---|---|
 | 0 | Repository Bootstrap | COMPLETED (belum VERIFIED) | Scaffold, workflow, semua dokumen dasar ada; Pages/Actions belum dicek |
-| 1 | Skill Audit | IN PROGRESS | SKILLS_AUDIT.md awal dibuat; SKILL.md belum dibaca, skill TTS/audio belum dicari |
-| 2 | TTS Research | NOT STARTED | |
+| 1 | Skill Audit | COMPLETED (belum VERIFIED) | 3 SKILL.md dibaca; skill TTS/audio/FFmpeg tidak ditemukan di daftar tersedia; pencarian marketplace luar tidak dilakukan |
+| 2 | TTS Research | IN PROGRESS | Riset meja Azure, Google, Web Speech, Piper selesai; Edge Read Aloud belum diriset; belum ada uji dengar |
 | 3 | TTS Proof of Concept | NOT STARTED | |
 | 4 | Architecture | NOT STARTED | |
 | 5 | UI/UX Foundation | NOT STARTED | |

@@ -5,8 +5,9 @@
 - [ ] Aktifkan GitHub Pages (Settings > Pages > Source: GitHub Actions) dan pastikan workflow deploy hijau. Selesai bila URL publik terbuka.
 
 ## High
-- [ ] PHASE 1: baca SKILL.md skill prioritas, cari skill TTS/audio/FFmpeg/GitHub Pages, perbarui SKILLS_AUDIT.md.
-- [ ] PHASE 2-3: riset dan uji TTS Indonesia (Web Speech API, Azure, Google, lokal), uji MP3 nyata. Selesai bila TTS_RESEARCH.md dan TTS_POC_RESULTS.md berisi hasil uji nyata.
+- [ ] PHASE 2: riset Edge Read Aloud (risiko ToS jalur tidak resmi) dan verifikasi dokumentasi resmi: SSML id-ID Azure, daftar suara id-ID Google, CORS dari browser, lisensi suara Piper. Selesai bila semua butir "BELUM diverifikasi" di TTS_RESEARCH.md terjawab.
+- [ ] Pemilik: jalankan poc/tts-poc.html (klik dua kali di Chrome/Edge), dengarkan suara Indonesia Web Speech, lalu isi tabel di TTS_POC_RESULTS.md. Azure/Google hanya jika sudah punya akun (opsional).
+- [ ] Buat alat uji Piper lokal (WASM/ONNX di browser atau skrip CLI) dan konfirmasi lisensi dataset id_ID news_tts + implikasi GPL piper/espeak-ng. Selesai bila hasil tercatat di TTS_POC_RESULTS.md.
 - [ ] Buat package-lock.json (jalankan `npm install` lokal, commit) dan ganti workflow ke `npm ci`.
 
 ## Medium

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TTS POC — Voiceover Studio (PHASE 3)</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 860px; margin: 1rem auto; padding: 0 1rem; line-height: 1.45; }
+  section { border: 1px solid #8884; border-radius: 10px; padding: .8rem 1rem; margin: 1rem 0; }
+  h2 { margin: .2rem 0 .6rem; font-size: 1.1rem; }
+  textarea, input, select, button { font: inherit; padding: .4rem; margin: .15rem 0; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 7rem; }
+  input[type=text], input[type=password], select { width: 100%; box-sizing: border-box; }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  pre { white-space: pre-wrap; background: #8881; padding: .5rem; border-radius: 6px; }
+  .warn { color: #b45309; }
+</style>
+</head>
+<body>
+<h1>TTS POC (PHASE 3)</h1>
+<p>Halaman uji lokal. Tidak mengirim apa pun ke server kami; kunci API hanya ada di memori halaman ini dan hilang saat ditutup. Hasil uji dicatat manual oleh pemilik ke <code>TTS_POC_RESULTS.md</code>.</p>
+
+<section>
+  <h2>Teks uji (sama untuk semua provider)</h2>
+  <textarea id="text">Assalamu'alaikum warahmatullahi wabarakatuh. Pada tanggal 17 Agustus 1945, Indonesia memproklamasikan kemerdekaannya. Pelajaran hari ini membahas rukun Islam yang berjumlah 5, yaitu syahadat, salat, zakat, puasa, dan haji. Kementerian Pendidikan (Kemendikbud) menetapkan KKM sebesar 75,5 persen. Kata "al-Qur'an" dan "Madrasah Ibtidaiyah" harus dibaca dengan benar. Today we learn about photosynthesis.</textarea>
+</section>
+
+<section>
+  <h2>1. Web Speech API (preview saja; tidak bisa jadi MP3)</h2>
+  <div class="row">
+    <button id="wsLoad">Muat suara</button>
+    <label><input type="checkbox" id="wsOnlyId" checked /> hanya id / Indonesia</label>
+  </div>
+  <select id="wsVoice"></select>
+  <div class="row">
+    <label>Rate <input type="number" id="wsRate" value="1" step="0.1" min="0.5" max="2" /></label>
+    <label>Pitch <input type="number" id="wsPitch" value="1" step="0.1" min="0" max="2" /></label>
+    <button id="wsSpeak">Putar</button>
+    <button id="wsStop">Stop</button>
+  </div>
+  <pre id="wsOut">Belum dijalankan.</pre>
+</section>
+
+<section>
+  <h2>2. Azure AI Speech (kunci milik sendiri; tier gratis F0 = 0,5 juta karakter/bulan)</h2>
+  <p class="warn">Mendaftar Azure biasanya perlu kartu pembayaran untuk verifikasi. Lewati bagian ini jika tidak punya.</p>
+  <input type="password" id="azKey" placeholder="Kunci Azure Speech" autocomplete="off" />
+  <input type="text" id="azRegion" placeholder="Region, mis. southeastasia" />
+  <div class="row">
+    <select id="azVoice"><option>id-ID-GadisNeural</option><option>id-ID-ArdiNeural</option></select>
+    <select id="azFmt"><option>audio-24khz-48kbitrate-mono-mp3</option><option>audio-24khz-96kbitrate-mono-mp3</option><option>audio-16khz-128kbitrate-mono-mp3</option></select>
+    <label>Rate <input type="text" id="azRate" value="0%" size="5" /></label>
+    <button id="azRun">Sintesis + validasi</button>
+  </div>
+  <pre id="azOut">Belum dijalankan.</pre>
+  <audio id="azAudio" controls></audio> <a id="azDl" download="azure-test.mp3">unduh</a>
+</section>
+
+<section>
+  <h2>3. Google Cloud TTS (kunci API milik sendiri; perlu billing aktif)</h2>
+  <p class="warn">Perlu akun Google Cloud dengan billing. Lewati jika tidak punya.</p>
+  <input type="password" id="gKey" placeholder="API key Google Cloud" autocomplete="off" />
+  <div class="row">
+    <button id="gList">Daftar suara id-ID</button>
+    <select id="gVoice"><option value="">(daftar dulu)</option></select>
+    <button id="gRun">Sintesis MP3 + validasi</button>
+  </div>
+  <pre id="gOut">Belum dijalankan.</pre>
+  <audio id="gAudio" controls></audio> <a id="gDl" download="google-test.mp3">unduh</a>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const text = () => $('text').value;
+
+/* ---------- util: validasi MP3 dasar ---------- */
+function looksLikeMp3(bytes) {
+  if (bytes.length < 4) return false;
+  if (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) return true; // ID3
+  return bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0; // frame sync
+}
+async function describeAudio(blob) {
+  const buf = await blob.arrayBuffer();
+  const head = new Uint8Array(buf.slice(0, 4));
+  const lines = [`Ukuran: ${(blob.size / 1024).toFixed(1)} KB`, `Header MP3 tampak valid: ${looksLikeMp3(head)}`];
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const audio = await ctx.decodeAudioData(buf.slice(0));
+    lines.push(`Decode berhasil. Durasi: ${audio.duration.toFixed(2)} dtk, ${audio.sampleRate} Hz, ${audio.numberOfChannels} kanal`);
+    ctx.close();
+  } catch (e) { lines.push('Decode GAGAL: ' + e.message); }
+  return lines.join('\n');
+}
+function attach(blob, audioEl, linkEl) {
+  const url = URL.createObjectURL(blob);
+  audioEl.src = url; linkEl.href = url;
+}
+
+/* ---------- 1. Web Speech ---------- */
+let voices = [];
+function loadVoices() {
+  voices = speechSynthesis.getVoices();
+  const only = $('wsOnlyId').checked;
+  const list = voices.filter(v => !only || /^id|indones/i.test(v.lang + ' ' + v.name));
+  $('wsVoice').innerHTML = list.map(v => `<option value="${voices.indexOf(v)}">${v.name} (${v.lang})${v.localService ? ' [lokal]' : ' [online]'}</option>`).join('');
+  $('wsOut').textContent = `Suara tersedia total: ${voices.length}; ditampilkan: ${list.length}.\n` +
+    (list.length ? '' : 'Tidak ada suara Indonesia di browser/OS ini.');
+}
+$('wsLoad').onclick = loadVoices;
+$('wsOnlyId').onchange = loadVoices;
+speechSynthesis.onvoiceschanged = loadVoices;
+$('wsSpeak').onclick = () => {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text());
+  const v = voices[Number($('wsVoice').value)];
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'id-ID';
+  u.rate = Number($('wsRate').value); u.pitch = Number($('wsPitch').value);
+  u.onerror = e => $('wsOut').textContent += '\nError: ' + e.error;
+  speechSynthesis.speak(u);
+};
+$('wsStop').onclick = () => speechSynthesis.cancel();
+loadVoices();
+
+/* ---------- 2. Azure ---------- */
+function esc(s) { return s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+$('azRun').onclick = async () => {
+  const key = $('azKey').value.trim(), region = $('azRegion').value.trim();
+  if (!key || !region) { $('azOut').textContent = 'Isi kunci dan region.'; return; }
+  const voice = $('azVoice').value;
+  const ssml = `<speak version="1.0" xml:lang="id-ID" xmlns="http://www.w3.org/2001/10/synthesis"><voice name="${voice}"><prosody rate="${$('azRate').value}">${esc(text())}</prosody></voice></speak>`;
+  $('azOut').textContent = 'Memanggil Azure...';
+  const t0 = performance.now();
+  try {
+    const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: 'POST',
+      headers: { 'Ocp-Apim-Subscription-Key': key, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': $('azFmt').value },
+      body: ssml,
+    });
+    if (!r.ok) { $('azOut').textContent = `HTTP ${r.status}: ${await r.text()}`; return; }
+    const blob = new Blob([await r.arrayBuffer()], { type: 'audio/mpeg' });
+    attach(blob, $('azAudio'), $('azDl'));
+    $('azOut').textContent = `CORS dari browser: BERHASIL (permintaan tidak diblokir)\nWaktu: ${((performance.now() - t0) / 1000).toFixed(1)} dtk\n` + await describeAudio(blob);
+  } catch (e) {
+    $('azOut').textContent = 'Gagal: ' + e.message + '\n(Jika "Failed to fetch": kemungkinan CORS/jaringan. Catat ini.)';
+  }
+};
+
+/* ---------- 3. Google ---------- */
+$('gList').onclick = async () => {
+  const key = $('gKey').value.trim();
+  if (!key) { $('gOut').textContent = 'Isi API key.'; return; }
+  try {
+    const r = await fetch(`https://texttospeech.googleapis.com/v1/voices?languageCode=id-ID&key=${encodeURIComponent(key)}`);
+    const j = await r.json();
+    if (!r.ok) { $('gOut').textContent = `HTTP ${r.status}: ${JSON.stringify(j)}`; return; }
+    const vs = j.voices || [];
+    $('gVoice').innerHTML = vs.map(v => `<option value="${v.name}">${v.name} (${v.ssmlGender})</option>`).join('');
+    $('gOut').textContent = `CORS: berhasil. Suara id-ID: ${vs.length}\n` + vs.map(v => v.name + ' ' + v.ssmlGender).join('\n');
+  } catch (e) { $('gOut').textContent = 'Gagal: ' + e.message; }
+};
+$('gRun').onclick = async () => {
+  const key = $('gKey').value.trim(), voice = $('gVoice').value;
+  if (!key || !voice) { $('gOut').textContent = 'Isi API key dan pilih suara (klik Daftar dulu).'; return; }
+  try {
+    const r = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input: { text: text() }, voice: { languageCode: 'id-ID', name: voice }, audioConfig: { audioEncoding: 'MP3' } }),
+    });
+    const j = await r.json();
+    if (!r.ok) { $('gOut').textContent = `HTTP ${r.status}: ${JSON.stringify(j)}`; return; }
+    const bin = atob(j.audioContent); const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: 'audio/mpeg' });
+    attach(blob, $('gAudio'), $('gDl'));
+    $('gOut').textContent = 'CORS: berhasil\n' + await describeAudio(blob);
+  } catch (e) { $('gOut').textContent = 'Gagal: ' + e.message; }
+};
+</script>
+</body>
+</html>
