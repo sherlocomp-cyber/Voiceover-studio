@@ -1,0 +1,4 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; }
+.shell { max-width: 640px; margin: 10vh auto; padding: 0 1rem; }
+.note { opacity: .7; font-size: .9rem; }
