@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import GooglePanel from "./GooglePanel";
 import { createWebSpeechEngine } from "./tts/webSpeechEngine";
 import type { SpeakSegment, VoiceInfo } from "./tts/types";
@@ -20,18 +20,58 @@ const langBcp47 = (l: Lang) => LANGS.find((x) => x.code === l)!.bcp47;
 type VoiceIds = Record<Lang, string>;
 const EMPTY_IDS: VoiceIds = { id: "", en: "", ar: "" };
 
+// Teks dan pengaturan disimpan di browser ini saja. Kunci API Google sengaja TIDAK ikut disimpan.
+const STORE_KEY = "voiceover-studio:v1";
+type Saved = Partial<{ text: string; mode: LangMode; rate: number; pitch: number; voiceIds: VoiceIds }>;
+
+function loadSaved(): Saved {
+  try {
+    return JSON.parse(localStorage.getItem(STORE_KEY) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+}
+
+const saved = loadSaved();
+
 export default function App() {
   const [voices, setVoices] = useState<VoiceInfo[]>([]);
-  const [voiceIds, setVoiceIds] = useState<VoiceIds>(EMPTY_IDS);
-  const [mode, setMode] = useState<LangMode>("auto");
-  const [text, setText] = useState(SAMPLE);
-  const [rate, setRate] = useState(1);
-  const [pitch, setPitch] = useState(1);
+  const [voiceIds, setVoiceIds] = useState<VoiceIds>({ ...EMPTY_IDS, ...saved.voiceIds });
+  const [mode, setMode] = useState<LangMode>(saved.mode ?? "auto");
+  const [text, setText] = useState(saved.text ?? SAMPLE);
+  const [rate, setRate] = useState(saved.rate ?? 1);
+  const [pitch, setPitch] = useState(saved.pitch ?? 1);
   const [state, setState] = useState<"idle" | "speaking" | "paused">("idle");
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
 
   const supported = engine.isSupported();
+  const textRef = useRef<HTMLTextAreaElement>(null);
+
+  // Bungkus teks yang diblok dengan penanda bahasa; penanda lama di dalam blok dibuang agar tidak bertumpuk.
+  const tagSelection = (l: Lang) => {
+    const el = textRef.current;
+    if (!el) return;
+    const { selectionStart: a, selectionEnd: b } = el;
+    const inner = text.slice(a, b).replace(/\[\/?(ar|en|id)\]/gi, "");
+    // Bila blok sudah diapit penanda, ganti penandanya.
+    const before = text.slice(0, a).replace(/\[(ar|en|id)\]$/i, "");
+    const after = text.slice(b).replace(/^\[\/(ar|en|id)\]/i, "");
+    setText(`${before}[${l}]${inner}[/${l}]${after}`);
+    requestAnimationFrame(() => {
+      el.focus();
+      const start = before.length + l.length + 2;
+      el.setSelectionRange(start, start + inner.length);
+    });
+  };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ text, mode, rate, pitch, voiceIds }));
+    } catch {
+      /* penyimpanan diblokir atau penuh: aplikasi tetap jalan */
+    }
+  }, [text, mode, rate, pitch, voiceIds]);
 
   const loadVoices = useCallback(() => setVoices(engine.listVoices()), []);
 
@@ -79,8 +119,10 @@ export default function App() {
       let changed = false;
       for (const l of LANGS) {
         const list = byLang[l.code];
+        // Daftar suara dimuat belakangan: jangan hapus pilihan tersimpan selagi masih kosong.
+        if (!list.length) continue;
         const ok = list.some((v) => v.id === prev[l.code]);
-        const want = ok ? prev[l.code] : (list[0]?.id ?? "");
+        const want = ok ? prev[l.code] : list[0].id;
         if (want !== prev[l.code]) {
           next[l.code] = want;
           changed = true;
@@ -167,8 +209,16 @@ export default function App() {
 
         <label>
           Teks (boleh campur Arab, Inggris, dan Indonesia)
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={7} dir="auto" />
+          <textarea ref={textRef} value={text} onChange={(e) => setText(e.target.value)} rows={7} dir="auto" />
         </label>
+        <div className="row">
+          {LANGS.map((l) => (
+            <button key={l.code} type="button" onClick={() => tagSelection(l.code)}>
+              Tandai {l.label}
+            </button>
+          ))}
+          <span className="note">{segments.reduce((n, s) => n + s.text.length, 0).toLocaleString("id-ID")} karakter</span>
+        </div>
 
         <label>
           Bahasa

@@ -101,4 +101,14 @@
 - File baru: src/tts/googleTts.ts, src/GooglePanel.tsx. Diubah: src/App.tsx, src/styles.css, package.json (@breezystack/lamejs, LGPL-3.0).
 - Audio tiap bagian di-decode ke PCM, disambung, lalu di-encode ulang menjadi satu MP3 mono 24 kHz.
 - Pengujian di sandbox Claude: `npm run build` lolos; uji Chromium dengan API Google TIRUAN: galat kunci tampil, MP3 terunduh dan terbaca ffprobe (4,8 detik). BELUM diuji dengan kunci dan API Google asli (termasuk CORS).
+- Commit: sudah di-push pemilik (commit "2").
+
+## Sesi 16 — 2026-12-14 — Simpan otomatis
+- src/App.tsx: teks, mode bahasa, kecepatan, nada, dan pilihan suara Edge disimpan di localStorage. Kunci API Google dan pilihan suara Google tidak disimpan.
+- Pengujian di sandbox Claude (Chromium): teks/mode/kecepatan kembali setelah muat ulang; kunci tidak ada di penyimpanan; data rusak tidak membuat aplikasi gagal. Pilihan suara Edge BELUM diuji (Chromium sandbox tidak punya suara itu).
 - Commit: BELUM.
+
+## Sesi 17 — 2026-12-14 — Tombol penanda bahasa
+- src/App.tsx: tombol "Tandai Indonesia/Inggris/Arab" membungkus teks yang diblok (menandai ulang mengganti penanda, tidak bertumpuk) dan penghitung karakter (perkiraan teks yang dibacakan).
+- Pengujian di sandbox Claude: `npm run build` lolos; uji Chromium: tandai lalu tandai ulang menghasilkan teks yang benar.
+- Commit: BELUM (termasuk sesi 16).
