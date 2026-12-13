@@ -61,3 +61,18 @@
 - Catatan: ini bukan keputusan provider; hanya memisahkan UI dari mesin supaya provider bisa ditambah nanti.
 - Commit: BELUM.
 - Langkah berikutnya: tetap menunggu hasil uji pemilik (Edge, tts-poc, piper-poc).
+
+## Sesi 9 — 2026-12-14 — Konfirmasi lisensi Piper id_ID
+- Pekerjaan: baca HANDOFF/PROJECT_STATUS/TODO/DEVELOPMENT_LOG, verifikasi struktur src vs dokumen (sinkron). Baca README repo asli github.com/s-sakti/data_indsp_news_tts lewat web_fetch: dataset CC BY-NC-SA 4.0 (non-komersial, share-alike, salinan publik tanpa izin dilarang), satu pembicara PEREMPUAN. Koreksi catatan lama yang menulis 'laki-laki'. Cari petunjuk CORS Azure: hanya bukti tidak langsung, bukan jawaban.
+- File diubah: TTS_RESEARCH.md, HANDOFF.md, TODO.md, DEVELOPMENT_LOG.md.
+- Pengujian: tidak ada (riset dokumen). Kode tidak diubah.
+- Masih terbuka: CORS Azure/Google (butuh uji POC), SSML id-ID, daftar suara Google non-Chirp, package-lock.json, hasil uji dengar pemilik.
+- Commit: BELUM (menunggu push pemilik).
+- Langkah berikutnya: pemilik jalankan tts-poc.html dan piper-poc.html lalu isi TTS_POC_RESULTS.md.
+
+## Sesi 10 — 2026-12-14 — Suara Natural Edge baru muncul setelah Read Aloud
+- Laporan pemilik: di Edge, suara Natural hanya bisa dipakai jika Read Aloud diklik dulu. Dugaan penyebab (konsisten dengan laporan, belum dibuktikan dari dokumentasi): Edge memuat suara online secara malas.
+- Perubahan: `refreshVoices()` opsional di TtsEngine (types.ts); implementasi di webSpeechEngine.ts (ucapan senyap volume 0 lalu cancel, lalu pantau jumlah suara sampai stabil, maks ~4 detik); App.tsx: pemanasan otomatis pada klik pertama (khusus Edge), tombol "Muat ulang suara", petunjuk peringatan diperbarui (Read Aloud Ctrl+Shift+U sebagai cadangan).
+- Pengujian: `npm install` + `tsc --noEmit` lolos di sandbox Claude. BELUM dijalankan di Edge: belum diketahui apakah ucapan senyap cukup memancing suara Natural. Jika tidak, cadangannya tetap membuka Read Aloud sekali.
+- Commit: BELUM (menunggu push pemilik).
+- Langkah berikutnya: pemilik uji di Edge (buka halaman, klik di mana saja, lihat apakah Gadis/Ardi Online muncul; jika tidak, tekan Muat ulang suara) dan laporkan hasilnya.

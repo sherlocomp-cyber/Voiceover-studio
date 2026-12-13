@@ -42,6 +42,30 @@ export function createWebSpeechEngine(): TtsEngine {
       return () => window.speechSynthesis.removeEventListener("voiceschanged", cb);
     },
 
+    // Edge memuat suara online "Natural" secara malas. Ucapan senyap memancing pemuatan; lalu daftar dipantau
+    // sampai jumlahnya stabil (maks ~4 detik). Hasil di perangkat nyata BELUM teruji.
+    async refreshVoices() {
+      if (!hasSpeech()) return;
+      const synth = window.speechSynthesis;
+      try {
+        const u = new SpeechSynthesisUtterance(" ");
+        u.volume = 0;
+        u.lang = "id-ID";
+        synth.speak(u);
+        setTimeout(() => synth.cancel(), 300);
+      } catch {
+        /* abaikan: pemanasan hanya upaya terbaik */
+      }
+      let last = -1;
+      let stable = 0;
+      for (let i = 0; i < 8 && stable < 2; i++) {
+        await new Promise((r) => setTimeout(r, 500));
+        const n = synth.getVoices().length;
+        stable = n === last ? stable + 1 : 0;
+        last = n;
+      }
+    },
+
     speak(text: string, options: SpeakOptions, hooks: SpeakHooks) {
       if (!hasSpeech()) {
         hooks.onError("Browser tidak mendukung SpeechSynthesis.");

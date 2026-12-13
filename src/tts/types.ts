@@ -51,4 +51,10 @@ export interface TtsEngine {
 
   /** Hanya ada jika capabilities.exportAudio true. */
   synthesize?(text: string, options: SpeakOptions): Promise<Blob>;
+
+  /**
+   * Memancing mesin memuat suara yang dimuat malas (mis. suara online Edge) lalu menunggu daftar stabil.
+   * Harus dipanggil dari gestur pengguna (klik/tombol). Tidak menjamin suara baru muncul.
+   */
+  refreshVoices?(): Promise<void>;
 }

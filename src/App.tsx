@@ -19,10 +19,27 @@ export default function App() {
   const [pitch, setPitch] = useState(1);
   const [state, setState] = useState<"idle" | "speaking" | "paused">("idle");
   const [error, setError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
 
   const supported = engine.isSupported();
 
   const loadVoices = useCallback(() => setVoices(engine.listVoices()), []);
+
+  const refresh = useCallback(async () => {
+    if (!engine.refreshVoices) return;
+    setRefreshing(true);
+    await engine.refreshVoices();
+    loadVoices();
+    setRefreshing(false);
+  }, [loadVoices]);
+
+  // Pemanasan otomatis pada interaksi pertama (gestur pengguna), khusus Edge.
+  useEffect(() => {
+    if (!supported || !isEdge) return;
+    const once = () => void refresh();
+    window.addEventListener("pointerdown", once, { once: true });
+    return () => window.removeEventListener("pointerdown", once);
+  }, [supported, refresh]);
 
   useEffect(() => {
     if (!supported) return;
@@ -95,9 +112,10 @@ export default function App() {
         )}
         {supported && isEdge && voices.length > 0 && !hasOnlineId && (
           <p className="warn">
-            Suara Indonesia online (Natural) belum terdeteksi. Pastikan terhubung ke internet, lalu muat ulang
-            halaman. Suara ini biasanya muncul sebagai &quot;Microsoft Gadis Online (Natural)&quot; atau &quot;Microsoft
-            Ardi Online (Natural)&quot;.
+            Suara Indonesia online (Natural) belum terdeteksi. Di Edge, suara ini baru dimuat setelah fitur Read Aloud
+            dipakai sekali: tekan &quot;Muat ulang suara&quot; di bawah. Jika tetap kosong, buka Read Aloud
+            (Ctrl+Shift+U) pada tab mana pun, tutup, lalu tekan tombol itu lagi. Suara ini muncul sebagai
+            &quot;Microsoft Gadis Online (Natural)&quot; atau &quot;Microsoft Ardi Online (Natural)&quot;.
           </p>
         )}
 
@@ -121,6 +139,13 @@ export default function App() {
           <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Tampilkan semua
           bahasa (mis. Arab)
         </label>
+        {engine.refreshVoices && (
+          <div className="row">
+            <button onClick={() => void refresh()} disabled={refreshing || !supported}>
+              {refreshing ? "Memuat…" : "↻ Muat ulang suara"}
+            </button>
+          </div>
+        )}
 
         <div className="row">
           <label>
