@@ -11,8 +11,9 @@ Sumber utama kondisi proyek. Baca file ini sampai selesai sebelum melanjutkan.
 
 ## Status (audit 2026-12-14)
 - Kondisi kode: HANYA scaffold PHASE 0 + halaman placeholder. Belum ada TTS, editor, scene, penyimpanan, ekspor, scriptwriter, scene planner, atau video.
-- Tahap terakhir selesai: PHASE 0 (sebagian) — lihat PROJECT_STATUS.md
-- Tahap berikutnya: selesaikan PHASE 0 (dokumen pendukung), lalu PHASE 1 (Skill Audit), dst. berurutan.
+- Tahap terakhir selesai: PHASE 0 (COMPLETED, belum VERIFIED); PHASE 1 IN PROGRESS
+- Tahap berikutnya: lengkapi PHASE 1 (baca SKILL.md, cari skill audio/TTS), lalu PHASE 2 (riset TTS), dst. berurutan.
+- Alur kerja: Claude mengedit folder lokal C:\Users\Administrator\Documents\GitHub\Voiceover-studio; pemilik yang commit dan push via PowerShell. Perubahan sesi 2 belum di-push saat ini.
 - Commit terakhir: lihat `git log` (jangan dipercaya dari dokumen ini)
 
 ## Fitur tambahan: AI Video Composer & MP4 Export
@@ -26,7 +27,7 @@ Vite + React 18 + TypeScript. Keputusan final di TECHNOLOGY_DECISIONS.md setelah
 - package.json, vite.config.ts, tsconfig.json, index.html
 - src/main.tsx, src/App.tsx (placeholder), src/styles.css
 - .github/workflows/deploy.yml (deploy Pages via Actions)
-- HANDOFF.md, PROJECT_STATUS.md, TODO.md, DEVELOPMENT_LOG.md
+- HANDOFF.md, PROJECT_STATUS.md, TODO.md, DEVELOPMENT_LOG.md, CHANGELOG.md, ARCHITECTURE.md, TECHNOLOGY_DECISIONS.md, TESTING.md, DEPLOYMENT.md, SKILLS_AUDIT.md, TTS_RESEARCH.md, TTS_POC_RESULTS.md
 - docs/VIDEO_COMPOSER_SPEC.md
 
 ## Fitur yang sudah bekerja

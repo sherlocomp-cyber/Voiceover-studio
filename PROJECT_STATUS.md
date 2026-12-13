@@ -4,8 +4,8 @@ Status: NOT STARTED / IN PROGRESS / BLOCKED / COMPLETED / VERIFIED (COMPLETED â‰
 
 | Phase | Nama | Status | Catatan |
 |---|---|---|---|
-| 0 | Repository Bootstrap | IN PROGRESS | Scaffold + workflow + HANDOFF ada; build lokal OK; dokumen pendukung lain belum |
-| 1 | Skill Audit | NOT STARTED | |
+| 0 | Repository Bootstrap | COMPLETED (belum VERIFIED) | Scaffold, workflow, semua dokumen dasar ada; Pages/Actions belum dicek |
+| 1 | Skill Audit | IN PROGRESS | SKILLS_AUDIT.md awal dibuat; SKILL.md belum dibaca, skill TTS/audio belum dicari |
 | 2 | TTS Research | NOT STARTED | |
 | 3 | TTS Proof of Concept | NOT STARTED | |
 | 4 | Architecture | NOT STARTED | |
