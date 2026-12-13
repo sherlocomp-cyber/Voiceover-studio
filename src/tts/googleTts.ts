@@ -15,6 +15,8 @@ export const GOOGLE_LANG: Record<Lang, string> = { id: "id-ID", en: "en-US", ar:
 export interface Part {
   lang: Lang;
   text: string;
+  /** Bagian dari scene berbeda tidak digabung, supaya ada jeda antar adegan. */
+  scene?: number;
 }
 
 const bytes = (s: string) => new TextEncoder().encode(s).length;
@@ -25,8 +27,8 @@ export function toRequests(parts: Part[], max = MAX_BYTES): Part[] {
   for (const p of parts) {
     for (const word of p.text.split(/\s+/).filter(Boolean)) {
       const last = out[out.length - 1];
-      if (last && last.lang === p.lang && bytes(`${last.text} ${word}`) <= max) last.text += ` ${word}`;
-      else out.push({ lang: p.lang, text: word });
+      if (last && last.lang === p.lang && last.scene === p.scene && bytes(`${last.text} ${word}`) <= max) last.text += ` ${word}`;
+      else out.push({ lang: p.lang, text: word, scene: p.scene });
     }
   }
   return out;

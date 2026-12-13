@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import GooglePanel from "./GooglePanel";
+import ProjectFile from "./ProjectFile";
+import SceneBar from "./SceneBar";
 import { createWebSpeechEngine } from "./tts/webSpeechEngine";
 import type { SpeakSegment, VoiceInfo } from "./tts/types";
 import { LANGS, segmentByLanguage, voiceMatchesLang } from "./tts/langDetect";
@@ -22,7 +24,7 @@ const EMPTY_IDS: VoiceIds = { id: "", en: "", ar: "" };
 
 // Teks dan pengaturan disimpan di browser ini saja. Kunci API Google sengaja TIDAK ikut disimpan.
 const STORE_KEY = "voiceover-studio:v1";
-type Saved = Partial<{ text: string; mode: LangMode; rate: number; pitch: number; voiceIds: VoiceIds }>;
+type Saved = Partial<{ text: string; scenes: string[]; active: number; mode: LangMode; rate: number; pitch: number; voiceIds: VoiceIds }>;
 
 function loadSaved(): Saved {
   try {
@@ -38,7 +40,11 @@ export default function App() {
   const [voices, setVoices] = useState<VoiceInfo[]>([]);
   const [voiceIds, setVoiceIds] = useState<VoiceIds>({ ...EMPTY_IDS, ...saved.voiceIds });
   const [mode, setMode] = useState<LangMode>(saved.mode ?? "auto");
-  const [text, setText] = useState(saved.text ?? SAMPLE);
+  // Data lama hanya punya `text`; jadikan Scene 1.
+  const [scenes, setScenes] = useState<string[]>(saved.scenes?.length ? saved.scenes : [saved.text ?? SAMPLE]);
+  const [active, setActive] = useState(Math.min(saved.active ?? 0, scenes.length - 1));
+  const text = scenes[active];
+  const setText = (value: string) => setScenes((all) => all.map((s, i) => (i === active ? value : s)));
   const [rate, setRate] = useState(saved.rate ?? 1);
   const [pitch, setPitch] = useState(saved.pitch ?? 1);
   const [state, setState] = useState<"idle" | "speaking" | "paused">("idle");
@@ -67,11 +73,11 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ text, mode, rate, pitch, voiceIds }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({ scenes, active, mode, rate, pitch, voiceIds }));
     } catch {
       /* penyimpanan diblokir atau penuh: aplikasi tetap jalan */
     }
-  }, [text, mode, rate, pitch, voiceIds]);
+  }, [scenes, active, mode, rate, pitch, voiceIds]);
 
   const loadVoices = useCallback(() => setVoices(engine.listVoices()), []);
 
@@ -138,6 +144,18 @@ export default function App() {
     engine.stop();
     setState("idle");
   }, []);
+
+  const changeScenes = (next: string[], index: number) => {
+    stop();
+    setScenes(next);
+    setActive(index);
+  };
+
+  const sceneParts = useMemo(() => segments.map((s) => ({ ...s, scene: active })), [segments, active]);
+  const allParts = useMemo(
+    () => scenes.flatMap((t, i) => segmentByLanguage(t, mode).map((s) => ({ ...s, scene: i }))),
+    [scenes, mode],
+  );
 
   const speak = () => {
     setError("");
@@ -206,6 +224,18 @@ export default function App() {
             suara/bahasa di pengaturan sistem.
           </p>
         )}
+
+        <ProjectFile
+          project={{ scenes, mode, rate, pitch }}
+          onLoad={(p) => {
+            changeScenes(p.scenes, 0);
+            setMode(p.mode);
+            setRate(p.rate);
+            setPitch(p.pitch);
+          }}
+        />
+
+        <SceneBar scenes={scenes} active={active} onChange={changeScenes} />
 
         <label>
           Teks (boleh campur Arab, Inggris, dan Indonesia)
@@ -300,7 +330,13 @@ export default function App() {
         </p>
       </section>
 
-      <GooglePanel parts={segments} rate={rate} pitch={pitch} />
+      <GooglePanel
+        parts={sceneParts}
+        allParts={scenes.length > 1 ? allParts : undefined}
+        scene={active + 1}
+        rate={rate}
+        pitch={pitch}
+      />
     </main>
   );
 }

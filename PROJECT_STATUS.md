@@ -11,7 +11,7 @@ Status: NOT STARTED / IN PROGRESS / BLOCKED / COMPLETED / VERIFIED (COMPLETED â‰
 | 4 | Architecture | NOT STARTED | |
 | 5 | UI/UX Foundation | NOT STARTED | |
 | 6 | Text Editor | NOT STARTED | |
-| 7 | Scene Management | NOT STARTED | |
+| 7 | Scene Management | IN PROGRESS | Tambah, pilih, geser, hapus scene; simpan otomatis; MP3 per scene atau gabungan. Diuji di Chromium dengan API Google tiruan; belum diuji pemilik |
 | 8 | TTS Engine | NOT STARTED | |
 | 9 | Audio Engine | NOT STARTED | |
 | 10 | Export | NOT STARTED | |

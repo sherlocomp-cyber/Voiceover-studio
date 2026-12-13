@@ -112,3 +112,14 @@
 - src/App.tsx: tombol "Tandai Indonesia/Inggris/Arab" membungkus teks yang diblok (menandai ulang mengganti penanda, tidak bertumpuk) dan penghitung karakter (perkiraan teks yang dibacakan).
 - Pengujian di sandbox Claude: `npm run build` lolos; uji Chromium: tandai lalu tandai ulang menghasilkan teks yang benar.
 - Commit: BELUM (termasuk sesi 16).
+
+## Sesi 18 — 2026-12-14 — PHASE 7: scene
+- File baru: src/SceneBar.tsx. Diubah: src/App.tsx, src/GooglePanel.tsx, src/tts/googleTts.ts, src/styles.css.
+- Scene: tambah, pilih, geser, hapus (dengan konfirmasi); teks lama otomatis jadi Scene 1; MP3 per scene atau gabungan.
+- Pengujian di sandbox Claude: `npm run build` lolos; uji Chromium (API Google tiruan): migrasi teks lama, geser, muat ulang, MP3 gabungan sesuai urutan, hapus. BELUM diuji di Edge atau dengan Google asli.
+- Commit: sesi 16-17 sudah di-push (commit "3"); sesi 18 BELUM.
+
+## Sesi 19 — 2026-12-14 — Cadangan proyek
+- File baru: src/ProjectFile.tsx; src/App.tsx memakainya. Simpan scene, mode, kecepatan, nada ke .json dan buka kembali (dengan konfirmasi). Kunci API dan pilihan suara tidak ikut.
+- Pengujian di sandbox Claude: `npm run build` lolos; uji Chromium: simpan, buka lagi, file salah ditolak.
+- Commit: BELUM (termasuk sesi 18).

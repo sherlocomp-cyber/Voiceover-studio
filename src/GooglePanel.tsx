@@ -7,7 +7,18 @@ import type { Lang } from "./tts/langDetect";
 const NO_VOICES: Record<Lang, string[]> = { id: [], en: [], ar: [] };
 const NO_CHOICE: Record<Lang, string> = { id: "", en: "", ar: "" };
 
-export default function GooglePanel({ parts, rate, pitch }: { parts: Part[]; rate: number; pitch: number }) {
+interface Props {
+  parts: Part[];
+  /** Ada hanya bila scene lebih dari satu. */
+  allParts?: Part[];
+  scene: number;
+  rate: number;
+  pitch: number;
+}
+
+export default function GooglePanel({ parts, allParts, scene, rate, pitch }: Props) {
+  const [all, setAll] = useState(false);
+  const selected = all && allParts ? allParts : parts;
   const [key, setKey] = useState("");
   const [voices, setVoices] = useState(NO_VOICES);
   const [choice, setChoice] = useState(NO_CHOICE);
@@ -17,7 +28,7 @@ export default function GooglePanel({ parts, rate, pitch }: { parts: Part[]; rat
   const [url, setUrl] = useState("");
 
   // Hasil lama dibuang bila teks atau pengaturan berubah, supaya tidak salah unduh.
-  useEffect(() => setUrl(""), [parts, rate, pitch, choice]);
+  useEffect(() => setUrl(""), [selected, rate, pitch, choice]);
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
 
   const run = async (job: () => Promise<void>) => {
@@ -42,7 +53,7 @@ export default function GooglePanel({ parts, rate, pitch }: { parts: Part[]; rat
 
   const create = () =>
     run(async () => {
-      const blob = await exportMp3(parts, {
+      const blob = await exportMp3(selected, {
         key,
         voices: choice,
         rate,
@@ -52,6 +63,8 @@ export default function GooglePanel({ parts, rate, pitch }: { parts: Part[]; rat
       setUrl(URL.createObjectURL(blob));
       setStatus("MP3 siap.");
     });
+
+  const fileName = all && allParts ? "voiceover-semua.mp3" : `voiceover-scene-${scene}.mp3`;
 
   return (
     <details className="card">
@@ -83,8 +96,14 @@ export default function GooglePanel({ parts, rate, pitch }: { parts: Part[]; rat
           </select>
         </label>
       ))}
+      {allParts && (
+        <label className="inline">
+          <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />
+          Gabungkan semua scene menjadi satu MP3
+        </label>
+      )}
       <div className="row">
-        <button onClick={() => void create()} disabled={!key || !parts.length || busy}>
+        <button onClick={() => void create()} disabled={!key || !selected.length || busy}>
           {busy ? "Memproses…" : "Buat MP3"}
         </button>
       </div>
@@ -93,8 +112,8 @@ export default function GooglePanel({ parts, rate, pitch }: { parts: Part[]; rat
       {url && (
         <>
           <audio controls src={url} />
-          <a href={url} download="voiceover.mp3">
-            ⬇ Unduh voiceover.mp3
+          <a href={url} download={fileName}>
+            ⬇ Unduh {fileName}
           </a>
         </>
       )}
