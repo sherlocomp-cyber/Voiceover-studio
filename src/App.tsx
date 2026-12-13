@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import GooglePanel from "./GooglePanel";
 import { createWebSpeechEngine } from "./tts/webSpeechEngine";
 import type { SpeakSegment, VoiceInfo } from "./tts/types";
 import { LANGS, segmentByLanguage, voiceMatchesLang } from "./tts/langDetect";
@@ -245,9 +246,11 @@ export default function App() {
           Indonesia dari kata-kata umum, dan mengikuti bahasa sebelumnya jika tidak jelas. Cek kotak hasil deteksi di
           atas; jika salah, pakai &quot;Paksa semua&quot; atau bungkus bagian tertentu dengan penanda, mis.
           [en]Doctor[/en], [ar]…[/ar], [id]…[/id]. Ini mode PREVIEW: browser tidak menyediakan file audionya,
-          jadi belum bisa diekspor ke MP3/WAV (lihat TTS_RESEARCH.md).
+          jadi suara Edge tidak bisa diunduh. Untuk file MP3, pakai bagian Google Cloud di bawah.
         </p>
       </section>
+
+      <GooglePanel parts={segments} rate={rate} pitch={pitch} />
     </main>
   );
 }

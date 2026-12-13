@@ -48,10 +48,16 @@ const EN_WORDS = new Set(
   ).split(" "),
 );
 
+// Titik yang BUKAN akhir kalimat: di antara angka, setelah gelar, "No./hlm." sebelum angka,
+// dan "dll./dsb./dst./dkk." bila kalimatnya jelas berlanjut (huruf kecil atau koma sesudahnya).
+const INNER_DOT =
+  /(?<=\d)\.(?=\d)|(?<=\b(?:[Dd]r|[Dd]rs|[Pp]rof|[Mm]r|[Mm]rs|Hj|KH)\b)\.(?=[ \t])|(?<=\bH)\.(?=[ \t]+\p{Lu})|(?<=\b(?:[Nn]o|hlm|[Hh]al))\.(?=[ \t]*\d)|(?<=\b(?:dll|dsb|dst|dkk))\.(?=[ \t]*[\p{Ll},;)])/gu;
+const HELD_DOT = String.fromCharCode(0xe000);
+
 /** Pecah teks menjadi kalimat (mendukung tanda baca Arab). */
 export function splitSentences(text: string): string[] {
-  const parts = text.match(/[^.!?\u061F\u06D4\n]+[.!?\u061F\u06D4]*/g) ?? [];
-  return parts.map((s) => s.trim()).filter(Boolean);
+  const parts = text.replace(INNER_DOT, HELD_DOT).match(/[^.!?\u061F\u06D4\n]+[.!?\u061F\u06D4]*/g) ?? [];
+  return parts.map((s) => s.split(HELD_DOT).join(".").trim()).filter(Boolean);
 }
 
 const hasLetterOrDigit = (s: string) => /[\p{L}\p{N}]/u.test(s);

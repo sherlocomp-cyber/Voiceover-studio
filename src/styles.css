@@ -6,7 +6,10 @@ body { margin: 0; }
 .card h2 { margin: 0; font-size: 1.1rem; }
 .card label { display: grid; gap: .25rem; font-size: .9rem; }
 .card label.inline { display: flex; align-items: center; gap: .4rem; }
-.card textarea, .card select { font: inherit; padding: .5rem; box-sizing: border-box; width: 100%; }
+.card input[type="password"], .card textarea, .card select { font: inherit; padding: .5rem; box-sizing: border-box; width: 100%; }
+.shell details.card { margin-top: 1rem; }
+.card summary { cursor: pointer; font-weight: 600; }
+.card audio { width: 100%; }
 .row { display: flex; gap: .75rem; flex-wrap: wrap; }
 .row > label { flex: 1; min-width: 140px; }
 button { font: inherit; padding: .5rem .9rem; cursor: pointer; }

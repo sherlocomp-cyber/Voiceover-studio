@@ -83,3 +83,22 @@
 - Pengujian: tidak ada (riset dokumen).
 - Masih terbuka: SSML id-ID (Azure dan Google), CORS, hasil uji pemilik (Edge, kedua POC), package-lock.json.
 - Commit: BELUM.
+
+## Sesi 13 — 2026-12-14 — Perbaikan angka terpotong
+- Bug: `splitSentences` (src/tts/langDetect.ts) memotong di setiap titik, sehingga "1.000.000", "87.5", "07.30" terbaca putus-putus.
+- Perbaikan: titik yang diapit dua angka tidak lagi dianggap akhir kalimat.
+- Pengujian: 6 contoh teks (lama vs baru) dan `npm run build` lolos di sandbox Claude (salinan repo dari GitHub dengan perubahan yang sama). BELUM diuji dengar di Edge. Singkatan bertitik (mis. "dr.", "dll.") masih dipotong.
+- Commit: BELUM (menunggu push pemilik).
+
+## Sesi 14 — 2026-12-14 — Singkatan bertitik
+- Perbaikan (src/tts/langDetect.ts): titik pada gelar (dr., drs., Prof., Mr., Mrs., Hj., KH., H.), "No./hal./hlm." sebelum angka, dan "dll./dsb./dst./dkk." yang diikuti huruf kecil atau koma tidak lagi dianggap akhir kalimat.
+- Pengujian: `npm run build` lolos dan 8 contoh teks sesuai harapan di sandbox Claude. BELUM diuji dengar di Edge.
+- Commit: BELUM (termasuk sesi 13).
+
+## Sesi 15 — 2026-12-14 — Edge utama, Google Cloud opsional (unduh MP3)
+- Keputusan pemilik: suara Edge sebagai utama, Google Cloud TTS sebagai opsional. Pemilik melaporkan Edge bisa.
+- Kunci API: milik pengguna, diketik saat dipakai, hanya di memori halaman.
+- File baru: src/tts/googleTts.ts, src/GooglePanel.tsx. Diubah: src/App.tsx, src/styles.css, package.json (@breezystack/lamejs, LGPL-3.0).
+- Audio tiap bagian di-decode ke PCM, disambung, lalu di-encode ulang menjadi satu MP3 mono 24 kHz.
+- Pengujian di sandbox Claude: `npm run build` lolos; uji Chromium dengan API Google TIRUAN: galat kunci tampil, MP3 terunduh dan terbaca ffprobe (4,8 detik). BELUM diuji dengan kunci dan API Google asli (termasuk CORS).
+- Commit: BELUM.
