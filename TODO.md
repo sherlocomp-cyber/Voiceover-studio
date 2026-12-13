@@ -14,4 +14,4 @@
 - [ ] PHASE 4: arsitektur final, struktur folder, audio pipeline.
 
 ## Low
-- [ ] README.md untuk pengguna.
+- [x] README.md untuk pengguna (dibuat sesi 8, 2026-12-14).

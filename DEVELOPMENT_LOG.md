@@ -54,3 +54,10 @@
 - Pengujian: tidak ada (riset dokumen).
 - Masih terbuka: CORS Azure/Google dari browser, SSML id-ID, suara Standard/WaveNet id-ID Google, package-lock.json + `npm ci`.
 - Commit: BELUM.
+
+## Sesi 8 — 2026-12-14 — README dan lapisan TTS netral-provider
+- Pekerjaan: README.md dibuat; src/tts/types.ts (antarmuka TtsEngine) dan src/tts/webSpeechEngine.ts dibuat; src/App.tsx dipindah memakai antarmuka itu (perilaku UI sama). ARCHITECTURE.md dan TODO.md diperbarui.
+- Pengujian: `tsc --noEmit` lolos di sandbox Claude. Tidak dijalankan di browser; belum ada uji dengar.
+- Catatan: ini bukan keputusan provider; hanya memisahkan UI dari mesin supaya provider bisa ditambah nanti.
+- Commit: BELUM.
+- Langkah berikutnya: tetap menunggu hasil uji pemilik (Edge, tts-poc, piper-poc).

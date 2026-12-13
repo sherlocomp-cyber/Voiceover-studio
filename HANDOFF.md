@@ -10,7 +10,7 @@ Sumber utama kondisi proyek. Baca file ini sampai selesai sebelum melanjutkan.
 - Master prompt lengkap (PHASE 0-14) berasal dari pemilik; ringkasan aturan ada di bawah.
 
 ## Status (audit 2026-12-14)
-- Kondisi kode: scaffold PHASE 0 + satu fitur PREVIEW: src/App.tsx membaca teks dengan SpeechSynthesis (di Microsoft Edge memakai suara online "Natural" Indonesia jika terdeteksi; daftar suara, kecepatan, nada, jeda/lanjut/berhenti; dibaca per kalimat). Belum ada ekspor audio, editor, scene, penyimpanan, scriptwriter, scene planner, atau video. `tsc --noEmit` lolos di sandbox; BELUM dicoba di Edge.
+- Kondisi kode: scaffold PHASE 0 + satu fitur PREVIEW: src/App.tsx membaca teks lewat antarmuka `TtsEngine` (src/tts/types.ts) dengan satu implementasi Web Speech (src/tts/webSpeechEngine.ts); di Microsoft Edge memakai suara online "Natural" Indonesia jika terdeteksi. Fitur: daftar suara, kecepatan, nada, jeda/lanjut/berhenti, dibaca per kalimat. Belum ada ekspor audio, editor, scene, penyimpanan, scriptwriter, scene planner, atau video. `tsc --noEmit` lolos di sandbox; BELUM dicoba di Edge.
 - Tahap terakhir selesai: PHASE 0 dan PHASE 1 (COMPLETED, belum VERIFIED); PHASE 2 IN PROGRESS; PHASE 3 IN PROGRESS (alat uji poc/tts-poc.html dan poc/piper-poc.html ada, belum dijalankan siapa pun)
 - Prioritas pemilik: sebisa mungkin gratis (lihat TTS_RESEARCH.md bagian kandidat arsitektur).
 - Tahap berikutnya: pemilik menjalankan kedua POC (tts-poc.html, piper-poc.html via `npm run dev`) dan mengisi TTS_POC_RESULTS.md; Claude menutup butir terbuka PHASE 2 yang tersisa (CORS Azure/Google, daftar suara Google id-ID, cek lisensi di repo asli dataset). Jangan memilih provider sebelum tabel terisi.

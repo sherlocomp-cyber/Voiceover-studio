@@ -1,0 +1,98 @@
+import type { SpeakHooks, SpeakOptions, TtsEngine, VoiceInfo } from "./types";
+
+const hasSpeech = () => typeof window !== "undefined" && "speechSynthesis" in window;
+
+const isOnlineVoice = (v: SpeechSynthesisVoice) => /online|natural/i.test(v.name);
+
+export function splitSentences(text: string): string[] {
+  const parts = text.match(/[^.!?\n]+[.!?]*/g) ?? [];
+  return parts.map((s) => s.trim()).filter(Boolean);
+}
+
+/**
+ * Mesin berbasis Web Speech API. Di Microsoft Edge, daftar suaranya mencakup suara online "Natural".
+ * Hanya PREVIEW: browser tidak memberi data audio, jadi tidak ada synthesize().
+ */
+export function createWebSpeechEngine(): TtsEngine {
+  let runId = 0;
+
+  const find = (id?: string) =>
+    id ? window.speechSynthesis.getVoices().find((v) => v.voiceURI === id) : undefined;
+
+  return {
+    id: "web-speech",
+    label: "Suara browser (Web Speech)",
+    capabilities: { preview: true, exportAudio: false },
+
+    isSupported: hasSpeech,
+
+    listVoices(): VoiceInfo[] {
+      if (!hasSpeech()) return [];
+      return window.speechSynthesis.getVoices().map((v) => ({
+        id: v.voiceURI,
+        name: v.name,
+        lang: v.lang,
+        online: isOnlineVoice(v),
+      }));
+    },
+
+    onVoicesChanged(cb) {
+      if (!hasSpeech()) return () => {};
+      window.speechSynthesis.addEventListener("voiceschanged", cb);
+      return () => window.speechSynthesis.removeEventListener("voiceschanged", cb);
+    },
+
+    speak(text: string, options: SpeakOptions, hooks: SpeakHooks) {
+      if (!hasSpeech()) {
+        hooks.onError("Browser tidak mendukung SpeechSynthesis.");
+        return;
+      }
+      const sentences = splitSentences(text);
+      if (!sentences.length) {
+        hooks.onEnd();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const id = ++runId;
+      const voice = find(options.voiceId);
+
+      // Per kalimat, berurutan: menghindari suara online terpotong pada teks panjang.
+      const next = (i: number) => {
+        if (id !== runId) return;
+        if (i >= sentences.length) {
+          hooks.onEnd();
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(sentences[i]);
+        if (voice) {
+          u.voice = voice;
+          u.lang = voice.lang;
+        } else {
+          u.lang = "id-ID";
+        }
+        u.rate = options.rate;
+        u.pitch = options.pitch;
+        u.onend = () => next(i + 1);
+        u.onerror = (e) => {
+          if (id !== runId) return;
+          if (e.error === "canceled" || e.error === "interrupted") return;
+          runId++;
+          hooks.onError(`Gagal membaca (${e.error}).`);
+        };
+        window.speechSynthesis.speak(u);
+      };
+      next(0);
+    },
+
+    pause() {
+      if (hasSpeech()) window.speechSynthesis.pause();
+    },
+    resume() {
+      if (hasSpeech()) window.speechSynthesis.resume();
+    },
+    stop() {
+      runId++;
+      if (hasSpeech()) window.speechSynthesis.cancel();
+    },
+  };
+}

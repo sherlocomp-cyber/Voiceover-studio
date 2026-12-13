@@ -12,4 +12,11 @@ Pisahkan: UI, state management, TTS engine (provider: Browser, Cloud, Local), au
 - Media besar di IndexedDB, bukan localStorage.
 
 ## Belum diputuskan
-State management, struktur folder src/, MP3 encoder, library drag and drop, strategi rendering video (lihat docs/VIDEO_COMPOSER_SPEC.md).
+State management, MP3 encoder, library drag and drop, strategi rendering video (lihat docs/VIDEO_COMPOSER_SPEC.md), dan provider TTS untuk ekspor.
+
+## Yang sudah ada di kode (sesi 8, 2026-12-14)
+- `src/tts/types.ts`: antarmuka `TtsEngine` netral-provider (listVoices, speak/pause/resume/stop, `capabilities.exportAudio`, `synthesize?()` opsional untuk mesin yang bisa menghasilkan Blob).
+- `src/tts/webSpeechEngine.ts`: satu implementasi (Web Speech API, preview saja, tanpa synthesize).
+- `src/App.tsx` hanya bergantung pada `TtsEngine`, bukan pada API browser langsung.
+- Mesin Cloud/Lokal belum ada; ditambah setelah provider diputuskan dari hasil POC. Struktur folder lain belum ditentukan.
+- `tsc --noEmit` lolos di sandbox; belum dijalankan di browser.
